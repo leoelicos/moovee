@@ -77,7 +77,14 @@ export function MovieBody({ movie }: { movie: MovieDetails }) {
     <article className='detail'>
       <Trailer key={movie.id} title={movie.title} year={movie.year} />
       <div className='detail__main'>
-        <Poster src={movie.poster} title={movie.title} decorative={false} className='detail__poster' eager />
+        <Poster
+          src={movie.poster}
+          title={movie.title}
+          decorative={false}
+          className='detail__poster'
+          eager
+          layout='detail'
+        />
         <div className='detail__info'>
           <h2 id='movie-title' className='detail__title'>
             {movie.title}

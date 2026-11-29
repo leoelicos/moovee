@@ -136,6 +136,8 @@ body {
 
 main {
   flex: 1;
+  /* Keep the footer below the fold so loading → results never shifts it into view (CLS). */
+  min-block-size: 100dvh;
   outline: none;
 }
 

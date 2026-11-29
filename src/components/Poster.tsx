@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { posterSrcSet, SIZES, type PosterLayout } from '../lib/images'
 import { Icon } from './Icon'
 
 interface PosterProps {
@@ -8,10 +9,12 @@ interface PosterProps {
   decorative?: boolean
   eager?: boolean
   className?: string
+  /** Where the poster sits, so the browser can pick the right width. */
+  layout?: PosterLayout
 }
 
 /** A 2:3 poster that falls back to a placeholder when there is no image or it fails to load. */
-export function Poster({ src, title, decorative = true, eager = false, className = '' }: PosterProps) {
+export function Poster({ src, title, decorative = true, eager = false, className = '', layout = 'card' }: PosterProps) {
   const [failed, setFailed] = useState<string | null>(null)
   const broken = !src || failed === src
 
@@ -30,6 +33,8 @@ export function Poster({ src, title, decorative = true, eager = false, className
     <img
       className={`poster ${className}`}
       src={src}
+      srcSet={posterSrcSet(src)}
+      sizes={SIZES[layout]}
       alt={decorative ? '' : `Poster for ${title}`}
       width={300}
       height={450}

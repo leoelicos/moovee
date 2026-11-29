@@ -14,7 +14,7 @@ export function TitleRail({ items, label, eager = 0 }: { items: TrendingMovie[];
             className='rail__link'
             to={searchHref({ q: movie.title, type: movie.kind === 'series' ? 'series' : 'all' })}
             viewTransition>
-            <Poster src={movie.poster} title={movie.title} eager={index < eager} />
+            <Poster src={movie.poster} title={movie.title} eager={index < eager} layout='rail' />
             <span className='rail__title'>{movie.title}</span>
             <span className='rail__meta'>
               {movie.year || '—'}

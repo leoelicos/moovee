@@ -11,3 +11,7 @@ blob-report
 *.pptx
 *.tsbuildinfo
 screenshots
+
+# Lighthouse CI output
+.lighthouseci/
+lighthouse-report/

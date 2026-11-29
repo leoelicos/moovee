@@ -6,7 +6,17 @@ import jsxA11y from 'eslint-plugin-jsx-a11y'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['build', 'coverage', 'playwright-report', 'test-results', 'node_modules'] },
+  {
+    ignores: [
+      'build',
+      'coverage',
+      'playwright-report',
+      'test-results',
+      'node_modules',
+      'lighthouse-report',
+      '.lighthouseci'
+    ]
+  },
   {
     extends: [js.configs.recommended, ...tseslint.configs.strict, jsxA11y.flatConfigs.strict],
     files: ['**/*.{ts,tsx}'],

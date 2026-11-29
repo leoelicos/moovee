@@ -5,3 +5,5 @@ test-results
 node_modules
 package-lock.json
 *.png
+.lighthouseci
+lighthouse-report

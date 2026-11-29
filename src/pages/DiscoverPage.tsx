@@ -8,6 +8,7 @@ import { RailSkeleton, TitleRail } from '../components/TitleRail'
 import { TrailerDialog } from '../components/TrailerDialog'
 import { useAsync } from '../hooks/useAsync'
 import { keys } from '../lib/env'
+import { backdropSrcSet, SIZES } from '../lib/images'
 import { QUICK_PICKS, searchHref } from '../lib/query'
 
 const TABS: { value: TrendingKind; label: string }[] = [
@@ -101,7 +102,17 @@ function Hero({ movie }: { movie: TrendingMovie }) {
   return (
     <section className='hero' aria-labelledby='hero-title'>
       {movie.backdrop ? (
-        <img className='hero__backdrop' src={movie.backdrop} alt='' width={1280} height={720} fetchPriority='high' />
+        <img
+          className='hero__backdrop'
+          src={movie.backdrop}
+          srcSet={backdropSrcSet(movie.backdrop)}
+          sizes={SIZES.backdrop}
+          alt=''
+          width={1280}
+          height={720}
+          fetchPriority='high'
+          decoding='async'
+        />
       ) : null}
       <div className='hero__content'>
         <p className='hero__eyebrow'>#1 trending this week</p>

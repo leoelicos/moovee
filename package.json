@@ -16,12 +16,13 @@
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "npm run typecheck && npm run lint && npm run format:check && npm run test:unit && npm run test:e2e && npm run size",
+    "test": "npm run typecheck && npm run lint && npm run format:check && npm run test:unit && npm run test:e2e && npm run size && node scripts/lighthouse.mjs",
     "test:unit": "vitest run --coverage",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "screenshots": "SCREENSHOTS=1 playwright test e2e/screenshots.spec.ts",
-    "size": "node scripts/check-size.mjs"
+    "size": "node scripts/check-size.mjs",
+    "lighthouse": "npm run build && node scripts/lighthouse.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -31,6 +32,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
     "@eslint/js": "^9.39.5",
+    "@lhci/cli": "^0.15.1",
     "@playwright/test": "^1.65.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
