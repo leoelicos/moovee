@@ -98,3 +98,21 @@ describe('getMovie', () => {
     await expect(getMovie('tt00', 'k')).rejects.toThrow('OMDb could not find that title.')
   })
 })
+
+describe('OMDb quota', () => {
+  it.each([200, 401])('treats "Request limit reached!" (HTTP %s) as quota', async (status) => {
+    mockFetch({ 'www.omdbapi.com': () => jsonResponse({ Response: 'False', Error: 'Request limit reached!' }, status) })
+    await expect(searchMovies({ query: `q${status}` }, 'k')).rejects.toMatchObject({ kind: 'quota' })
+    await expect(getMovie(`tt${status}`, 'k')).rejects.toMatchObject({ kind: 'quota' })
+  })
+
+  it('reads the error from a 401 body', async () => {
+    mockFetch({ 'www.omdbapi.com': () => jsonResponse({ Response: 'False', Error: 'Invalid API key!' }, 401) })
+    await expect(searchMovies({ query: 'bad' }, 'k')).rejects.toThrow('Invalid API key!')
+  })
+
+  it('rethrows HTTP errors without an OMDb body', async () => {
+    mockFetch({ 'www.omdbapi.com': () => new Response('nope', { status: 500 }) })
+    await expect(searchMovies({ query: 'down' }, 'k')).rejects.toMatchObject({ kind: 'http', status: 500 })
+  })
+})

@@ -29,8 +29,11 @@ export function Trailer({ title, year, autoStart = false }: { title: string; yea
       const videoId = await findTrailer(title, year, keys.youtube)
       setState(videoId ? { status: 'ready', videoId } : { status: 'none', message: 'No trailer found on YouTube.' })
     } catch (error) {
+      const kind = error instanceof ApiError ? error.kind : null
       const message =
-        error instanceof ApiError && error.kind === 'missing-key' ? error.message : 'The trailer could not be loaded.'
+        kind === 'missing-key' || kind === 'quota' || kind === 'offline'
+          ? (error as ApiError).message
+          : 'The trailer could not be loaded.'
       setState({ status: 'none', message })
     }
   }

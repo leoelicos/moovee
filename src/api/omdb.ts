@@ -127,6 +127,25 @@ export function toDetails(movie: OmdbMovie): MovieDetails {
 /** OMDb answers "not found" style errors with HTTP 200 and Response=False. */
 const EMPTY_ERRORS = ['Movie not found!', 'Series not found!', 'Episode not found!', 'Too many results.']
 
+export const OMDB_LIMIT_MESSAGE =
+  'OMDb’s daily request limit for this site has been reached. Search will work again after it resets (daily).'
+
+/** OMDb sends "Request limit reached!" with HTTP 200 or 401; both mean the daily quota is spent. */
+function omdbError(error: string | undefined, fallback: string): ApiError {
+  if (error === 'Request limit reached!') return new ApiError('quota', OMDB_LIMIT_MESSAGE)
+  return new ApiError('api', error ?? fallback)
+}
+
+async function getOmdb<T>(url: string, signal?: AbortSignal): Promise<T | OmdbFailure> {
+  try {
+    return await getJson<T | OmdbFailure>(url, signal)
+  } catch (error) {
+    const body = error instanceof ApiError ? (error.body as OmdbFailure | undefined) : undefined
+    if (body?.Response === 'False') return body
+    throw error
+  }
+}
+
 const searchCache = new Map<string, SearchPage>()
 const detailCache = new Map<string, MovieDetails>()
 
@@ -156,7 +175,7 @@ export async function searchMovies(
   })
   const cached = searchCache.get(url)
   if (cached) return cached
-  const data = await getJson<OmdbSearchOk | OmdbFailure>(url, signal)
+  const data = await getOmdb<OmdbSearchOk>(url, signal)
   let page: SearchPage
   if (data.Response === 'True') {
     const seen = new Set<string>()
@@ -169,7 +188,7 @@ export async function searchMovies(
   } else if (data.Error && EMPTY_ERRORS.includes(data.Error)) {
     page = { items: [], total: 0 }
   } else {
-    throw new ApiError('api', data.Error ?? 'OMDb could not complete the search.')
+    throw omdbError(data.Error, 'OMDb could not complete the search.')
   }
   searchCache.set(url, page)
   return page
@@ -179,8 +198,8 @@ export async function getMovie(id: string, key: string | null, signal?: AbortSig
   const apikey = requireKey(key)
   const cached = detailCache.get(id)
   if (cached) return cached
-  const data = await getJson<OmdbMovie | OmdbFailure>(buildUrl(BASE, { apikey, i: id, plot: 'full' }), signal)
-  if (data.Response !== 'True') throw new ApiError('api', data.Error ?? 'OMDb could not find that title.')
+  const data = await getOmdb<OmdbMovie>(buildUrl(BASE, { apikey, i: id, plot: 'full' }), signal)
+  if (data.Response !== 'True') throw omdbError(data.Error, 'OMDb could not find that title.')
   const details = toDetails(data)
   detailCache.set(id, details)
   return details

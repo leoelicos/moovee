@@ -80,6 +80,29 @@ test.describe('bad OMDb key', () => {
   })
 })
 
+test.describe('OMDb daily limit', () => {
+  test.use({ mocks: { omdb: 'quota' } })
+
+  test('explains the limit instead of a generic error', async ({ page }) => {
+    await page.goto('/search?q=star')
+    await expect(page.getByRole('heading', { name: 'Daily limit reached' })).toBeVisible()
+    await expect(page.getByRole('alert')).toContainText('daily request limit')
+  })
+})
+
+test.describe('offline', () => {
+  test('search says it is offline and recovers by itself when back online', async ({ page, context }) => {
+    await page.goto('/')
+    await expect(page.getByRole('heading', { level: 1, name: 'Dune: Part Two' })).toBeVisible()
+    await context.setOffline(true)
+    await searchBox(page).fill('star')
+    await expect(page.getByRole('heading', { name: 'You’re offline' })).toBeVisible()
+    await expect(page.getByText(/You’re offline\. Your watchlist/)).toBeVisible()
+    await context.setOffline(false)
+    await expect(page.getByText('Showing 10 of 24 results')).toBeVisible()
+  })
+})
+
 test.describe('TMDB down', () => {
   test.use({ mocks: { tmdb: 'error' } })
 
@@ -102,12 +125,27 @@ test.describe('YouTube', () => {
     })
   })
 
-  test.describe('quota exceeded', () => {
+  test.describe('server error', () => {
     test.use({ mocks: { youtube: 'error' } })
     test('explains and still links out', async ({ page }) => {
       await page.goto('/?m=tt9000001')
       await page.getByRole('dialog').getByRole('button', { name: 'Play trailer' }).click()
       await expect(page.getByText('The trailer could not be loaded.')).toBeVisible()
+      await expect(page.getByRole('link', { name: /Search YouTube/ })).toBeVisible()
+    })
+  })
+
+  test.describe('quota exceeded', () => {
+    test.use({ mocks: { youtube: 'quota' } })
+    test('says so, links out, and stops spending requests', async ({ page, api }) => {
+      await page.goto('/?m=tt9000001')
+      await page.getByRole('dialog').getByRole('button', { name: 'Play trailer' }).click()
+      await expect(page.getByText(/trailer lookups for today are used up/)).toBeVisible()
+      await expect(page.getByRole('link', { name: /Search YouTube/ })).toBeVisible()
+      await page.goto('/?m=tt9000002')
+      await page.getByRole('dialog').getByRole('button', { name: 'Play trailer' }).click()
+      await expect(page.getByText(/trailer lookups for today are used up/)).toBeVisible()
+      expect(api.youtube).toHaveLength(1)
     })
   })
 })

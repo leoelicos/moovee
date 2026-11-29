@@ -44,3 +44,59 @@ describe('isAbortError', () => {
     expect(isAbortError(new ApiError('network', 'x'))).toBe(false)
   })
 })
+
+describe('getJson resilience', () => {
+  afterEach(() => {
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: true })
+  })
+
+  it('retries one gateway error, then succeeds', async () => {
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({}, 503))
+      .mockResolvedValueOnce(jsonResponse({ a: 1 }))
+    await expect(getJson('https://x.test/')).resolves.toEqual({ a: 1 })
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
+
+  it('gives up after one retry and keeps the error body', async () => {
+    globalThis.fetch = vi.fn().mockImplementation(async () => jsonResponse({ why: 'down' }, 502))
+    await expect(getJson('https://x.test/')).rejects.toMatchObject({ kind: 'http', status: 502, body: { why: 'down' } })
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
+
+  it('retries a network blip once', async () => {
+    globalThis.fetch = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('blip'))
+      .mockResolvedValueOnce(jsonResponse([1]))
+    await expect(getJson('https://x.test/')).resolves.toEqual([1])
+  })
+
+  it('maps 429 to quota', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue(jsonResponse({}, 429))
+    await expect(getJson('https://x.test/')).rejects.toMatchObject({ kind: 'quota', status: 429 })
+  })
+
+  it('fails fast when offline, before and after a failed request', async () => {
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false })
+    globalThis.fetch = vi.fn()
+    await expect(getJson('https://x.test/')).rejects.toMatchObject({ kind: 'offline' })
+    expect(fetch).not.toHaveBeenCalled()
+    let calls = 0
+    Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => calls === 0 })
+    globalThis.fetch = vi.fn().mockImplementation(async () => {
+      calls++
+      throw new TypeError('down')
+    })
+    await expect(getJson('https://x.test/')).rejects.toMatchObject({ kind: 'offline' })
+  })
+
+  it('stops waiting to retry when aborted', async () => {
+    const controller = new AbortController()
+    globalThis.fetch = vi.fn().mockResolvedValue(jsonResponse({}, 504))
+    const pending = getJson('https://x.test/', controller.signal)
+    controller.abort()
+    await expect(pending).rejects.toMatchObject({ kind: 'aborted' })
+  })
+})

@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
-import { ApiError } from '../api/http'
+import { useEffect, useRef } from 'react'
+import { ApiError, type ApiErrorKind } from '../api/http'
+import { useOnline } from '../hooks/useOnline'
 import cow from '../assets/mooveeCow.png'
 
 export function SkeletonGrid({ count = 10 }: { count?: number }) {
@@ -39,14 +41,28 @@ export function Message({ title, children, action, tone = 'neutral' }: MessagePr
   )
 }
 
+const ERROR_TITLE: Partial<Record<ApiErrorKind, string>> = {
+  'missing-key': 'API key needed',
+  offline: 'You’re offline',
+  quota: 'Daily limit reached'
+}
+
+/** Error panel. Offline errors retry by themselves when the connection comes back. */
 export function ErrorMessage({ error, onRetry }: { error: Error; onRetry?: () => void }) {
-  const missingKey = error instanceof ApiError && error.kind === 'missing-key'
+  const kind = error instanceof ApiError ? error.kind : null
+  const online = useOnline()
+  const wasOffline = useRef(!online)
+  useEffect(() => {
+    if (kind === 'offline' && online && wasOffline.current) onRetry?.()
+    wasOffline.current = !online
+  }, [online, kind, onRetry])
+
   return (
     <Message
       tone='error'
-      title={missingKey ? 'API key needed' : 'Something went wrong'}
+      title={(kind && ERROR_TITLE[kind]) ?? 'Something went wrong'}
       action={
-        onRetry && !missingKey ? (
+        onRetry && kind !== 'missing-key' ? (
           <button type='button' className='button button--primary' onClick={onRetry}>
             Try again
           </button>

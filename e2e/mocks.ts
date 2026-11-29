@@ -57,9 +57,9 @@ const json = (route: Route, body: unknown, status = 200) =>
   route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
 
 export interface MockOptions {
-  omdb?: 'ok' | 'error' | 'invalid-key'
+  omdb?: 'ok' | 'error' | 'invalid-key' | 'quota'
   tmdb?: 'ok' | 'error'
-  youtube?: 'ok' | 'none' | 'error'
+  youtube?: 'ok' | 'none' | 'error' | 'quota'
   /** Milliseconds to hold each OMDb answer, to observe skeletons. */
   omdbDelay?: number
 }
@@ -167,6 +167,8 @@ export async function mockApis(page: Page, options: MockOptions = {}): Promise<M
     if (omdbDelay) await new Promise((r) => setTimeout(r, omdbDelay))
     if (omdb === 'error') return route.fulfill({ status: 503, body: 'Service unavailable' })
     if (omdb === 'invalid-key') return json(route, { Response: 'False', Error: 'Invalid API key!' })
+    // What OMDb really sends once a key's daily limit is spent.
+    if (omdb === 'quota') return json(route, { Response: 'False', Error: 'Request limit reached!' }, 401)
     const id = url.searchParams.get('i')
     return json(route, id ? detailBody(id) : searchBody(url))
   })
@@ -210,7 +212,9 @@ export async function mockApis(page: Page, options: MockOptions = {}): Promise<M
 
   await page.route('https://www.googleapis.com/youtube/**', (route) => {
     log.youtube.push(new URL(route.request().url()))
-    if (youtube === 'error') return route.fulfill({ status: 403, body: 'quotaExceeded' })
+    if (youtube === 'error') return route.fulfill({ status: 500, body: 'backendError' })
+    if (youtube === 'quota')
+      return json(route, { error: { code: 403, message: 'quota', errors: [{ reason: 'quotaExceeded' }] } }, 403)
     return json(route, { items: youtube === 'none' ? [] : [{ id: { kind: 'youtube#video', videoId: 'vZ734NWnAHA' } }] })
   })
 

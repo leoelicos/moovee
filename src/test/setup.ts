@@ -19,6 +19,7 @@ if (!HTMLDialogElement.prototype.showModal) {
 beforeEach(() => {
   Object.assign(keys, { omdb: 'test-omdb', tmdb: 'test-tmdb', youtube: 'test-youtube' })
   localStorage.clear()
+  sessionStorage.clear()
   clearOmdbCache()
   clearTmdbCache()
   delete document.documentElement.dataset.theme
