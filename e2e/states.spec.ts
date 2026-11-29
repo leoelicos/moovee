@@ -4,7 +4,7 @@ import { BROKEN_POSTER_ID, NO_POSTER_ID } from './mocks'
 test.describe('posters', () => {
   test('missing and broken posters fall back to a placeholder', async ({ page }) => {
     await page.goto('/search?q=star')
-    await expect(page.getByText('Showing 10 of 24 results')).toBeVisible()
+    await expect(page.getByText('Showing 10 of 24 results', { exact: true })).toBeVisible()
     const noPoster = page.getByRole('button', { name: /^Stardust/ })
     await expect(noPoster.getByTestId('poster-fallback')).toContainText('Stardust')
     const broken = page.getByRole('button', { name: /^Lone Star/ })
@@ -25,15 +25,15 @@ test.describe('loading', () => {
   test('skeletons show while results load', async ({ page }) => {
     await page.goto('/search?q=star')
     await expect(page.getByTestId('skeleton')).toBeVisible()
-    await expect(page.getByText('Loading results…')).toBeAttached()
-    await expect(page.getByText('Showing 10 of 24 results')).toBeVisible()
+    await expect(page.getByTestId('announcer')).toHaveText('Searching for star…')
+    await expect(page.getByText('Showing 10 of 24 results', { exact: true })).toBeVisible()
     await expect(page.getByTestId('skeleton')).toBeHidden()
   })
 
   test('typing fast sends one search for the settled text', async ({ page, api }) => {
     await page.goto('/')
     await searchBox(page).pressSequentially('star wars', { delay: 40 })
-    await expect(page.getByText(/Showing \d+ of \d+ results/)).toBeVisible()
+    await expect(page.locator('.results-count').filter({ hasText: /Showing \d+ of \d+ results/ })).toBeVisible()
     expect(api.omdb.map((u) => u.searchParams.get('s'))).toEqual(['star wars'])
   })
 })
@@ -42,7 +42,7 @@ test.describe('empty', () => {
   test('no matches suggests clearing filters', async ({ page }) => {
     await page.goto('/search?q=zzzz&type=series')
     await expect(page.getByRole('heading', { name: 'No matches' })).toBeVisible()
-    await expect(page.getByRole('status').filter({ hasText: 'No results' })).toBeVisible()
+    await expect(page.getByTestId('announcer')).toHaveText('No results for zzzz')
     await page.getByRole('link', { name: 'Clear filters' }).click()
     await expect(page).toHaveURL(/\?q=zzzz$/)
     await expect(page.getByRole('heading', { name: 'No matches' })).toBeVisible()
@@ -99,7 +99,7 @@ test.describe('offline', () => {
     await expect(page.getByRole('heading', { name: 'You’re offline' })).toBeVisible()
     await expect(page.getByText(/You’re offline\. Your watchlist/)).toBeVisible()
     await context.setOffline(false)
-    await expect(page.getByText('Showing 10 of 24 results')).toBeVisible()
+    await expect(page.getByText('Showing 10 of 24 results', { exact: true })).toBeVisible()
   })
 })
 

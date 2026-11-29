@@ -62,7 +62,7 @@ test.describe('command palette', () => {
     await expect(palette.getByRole('option').first()).toHaveText(/Search for “star”/)
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(/\/search\?q=star$/)
-    await expect(page.getByText('Showing 10 of 24 results')).toBeVisible()
+    await expect(page.getByText('Showing 10 of 24 results', { exact: true })).toBeVisible()
 
     await page.keyboard.press('Control+k')
     await box.fill('theme')

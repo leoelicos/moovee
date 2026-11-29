@@ -68,7 +68,7 @@ for (const width of WIDTHS) {
         await expectUsableControls(page)
 
         await page.goto('/search?q=star')
-        await expect(page.getByText('Showing 10 of 24 results')).toBeVisible()
+        await expect(page.getByText('Showing 10 of 24 results', { exact: true })).toBeVisible()
         await expectNoHorizontalScroll(page)
         await expectUsableControls(page)
         const columns = await page.locator('[data-card]').evaluateAll((els) => {

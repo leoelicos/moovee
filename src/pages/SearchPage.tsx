@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Filters } from '../components/Filters'
 import { RecentSearches } from '../components/RecentSearches'
@@ -6,6 +6,7 @@ import { ResultsGrid } from '../components/ResultsGrid'
 import { ErrorMessage, Message, SkeletonGrid } from '../components/States'
 import { useMovieDialog } from '../hooks/useMovieDialog'
 import { useSearchResults } from '../hooks/useSearchResults'
+import { announce } from '../lib/announce'
 import { MIN_QUERY, parseSearch, searchHref, sortMovies, type SearchState } from '../lib/query'
 import { DiscoverPage } from './DiscoverPage'
 
@@ -27,6 +28,20 @@ function Results({ state }: { state: SearchState }) {
   const items = useMemo(() => sortMovies(results.items, state.sort), [results.items, state.sort])
   const filtered = state.type !== 'all' || state.year !== ''
 
+  const countText =
+    results.status === 'success'
+      ? results.total === 0
+        ? 'No results'
+        : `Showing ${items.length} of ${results.total.toLocaleString()} result${results.total === 1 ? '' : 's'}`
+      : ''
+
+  // One sentence per settled state, through the persistent live region.
+  useEffect(() => {
+    if (results.status === 'loading') announce(`Searching for ${state.q}…`)
+    else if (results.status === 'success')
+      announce(results.loadingMore ? 'Loading more results…' : `${countText} for ${state.q}`)
+  }, [results.status, results.loadingMore, countText, state.q])
+
   const update = (patch: Partial<SearchState>) =>
     navigate(searchHref({ ...state, ...patch, m: null }), { replace: true, viewTransition: true })
 
@@ -36,13 +51,7 @@ function Results({ state }: { state: SearchState }) {
         <h1 className='results-header__title'>Results for “{state.q}”</h1>
         <Filters state={state} onChange={update} />
       </div>
-      <p className='results-count' role='status'>
-        {results.status === 'success'
-          ? results.total === 0
-            ? 'No results'
-            : `Showing ${items.length} of ${results.total.toLocaleString()} result${results.total === 1 ? '' : 's'}`
-          : ''}
-      </p>
+      <p className='results-count'>{countText}</p>
       {results.status === 'loading' || results.status === 'idle' ? <SkeletonGrid /> : null}
       {results.status === 'error' && results.error ? (
         <ErrorMessage error={results.error} onRetry={results.retry} />

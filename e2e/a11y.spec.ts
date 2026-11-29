@@ -14,7 +14,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     test('results', async ({ page }) => {
       await page.goto('/search?q=star')
-      await expect(page.getByText('Showing 10 of 24 results')).toBeVisible()
+      await expect(page.getByText('Showing 10 of 24 results', { exact: true })).toBeVisible()
       await expectAccessible(page)
     })
 

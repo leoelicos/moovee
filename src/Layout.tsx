@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Outlet } from 'react-router'
+import { Announcer } from './components/Announcer'
 import { Footer } from './components/Footer'
 import { CommandPalette } from './components/CommandPalette'
 import { Header } from './components/Header'
@@ -37,6 +38,8 @@ export function Layout() {
 
   return (
     <>
+      {/* First in the tree so its listener exists before any page announces on mount. */}
+      <Announcer />
       <a className='skip-link' href='#main'>
         Skip to content
       </a>

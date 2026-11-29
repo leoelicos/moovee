@@ -12,9 +12,7 @@ export function WatchlistPage() {
       <div className='results-header'>
         <h1 className='results-header__title'>Your watchlist</h1>
       </div>
-      <p className='results-count' role='status'>
-        {items.length === 0 ? '' : `${items.length} saved on this device`}
-      </p>
+      <p className='results-count'>{items.length === 0 ? '' : `${items.length} saved on this device`}</p>
       {items.length === 0 ? (
         <Message
           title='Nothing saved yet'

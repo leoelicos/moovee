@@ -20,7 +20,7 @@ for (const width of WIDTHS) {
       await shot('home')
 
       await page.goto('/search?q=star')
-      await expect(page.getByText('Showing 10 of 24 results')).toBeVisible()
+      await expect(page.getByText('Showing 10 of 24 results', { exact: true })).toBeVisible()
       await page.waitForLoadState('networkidle')
       await shot('results')
 

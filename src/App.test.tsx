@@ -128,7 +128,7 @@ describe('search', () => {
     mockAppApis()
     const { user, location } = renderApp('/search?q=zzz&type=movie')
     expect(await screen.findByRole('heading', { name: 'No matches' })).toBeInTheDocument()
-    expect(screen.getByRole('status', { name: '' })).toHaveTextContent('No results')
+    await waitFor(() => expect(screen.getByTestId('announcer')).toHaveTextContent('No results for zzz'))
     await user.click(screen.getByRole('link', { name: 'Clear filters' }))
     expect(location().search).toBe('?q=zzz')
     expect(await screen.findByText(/Check the spelling/)).toBeInTheDocument()
@@ -465,5 +465,16 @@ describe('command palette', () => {
     await user.type(within(dialog).getByRole('combobox'), 'home')
     await user.keyboard('{ArrowDown}{Enter}')
     expect(location().pathname).toBe('/')
+  })
+})
+
+describe('announcements', () => {
+  it('announces searching, the count and loading more through one live region', async () => {
+    mockAppApis({ total: 25 })
+    const { user } = renderApp('/search?q=alien')
+    const region = screen.getByTestId('announcer')
+    await waitFor(() => expect(region).toHaveTextContent('Showing 10 of 25 results for alien'))
+    await user.click(screen.getByRole('button', { name: 'Load more' }))
+    await waitFor(() => expect(region).toHaveTextContent('Showing 20 of 25 results for alien'))
   })
 })

@@ -15,7 +15,7 @@ test.describe('keyboard only', () => {
     await expect(searchBox(page)).toBeFocused()
     await page.keyboard.type('star')
     await page.keyboard.press('Enter')
-    await expect(page.getByText('Showing 10 of 24 results')).toBeVisible()
+    await expect(page.getByText('Showing 10 of 24 results', { exact: true })).toBeVisible()
 
     const cards = page.locator('[data-card]')
     await page.keyboard.press('ArrowDown')
@@ -79,7 +79,7 @@ test.describe('keyboard only', () => {
 
   test('focus is always visible', async ({ page }) => {
     await page.goto('/search?q=star')
-    await expect(page.getByText('Showing 10 of 24 results')).toBeVisible()
+    await expect(page.getByText('Showing 10 of 24 results', { exact: true })).toBeVisible()
     await page.locator('[data-card]').first().focus()
     const outline = await page.evaluate(() => getComputedStyle(document.activeElement as Element).outlineStyle)
     expect(outline).not.toBe('none')

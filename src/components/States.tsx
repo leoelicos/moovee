@@ -7,9 +7,6 @@ import cow from '../assets/mooveeCow.png'
 export function SkeletonGrid({ count = 10 }: { count?: number }) {
   return (
     <div className='results-region' aria-busy='true'>
-      <p role='status' className='visually-hidden'>
-        Loading results…
-      </p>
       <ul className='grid' aria-hidden='true' data-testid='skeleton'>
         {Array.from({ length: count }, (_, i) => (
           <li key={i} className='card card--skeleton'>
