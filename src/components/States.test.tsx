@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { ApiError } from '../api/http'
 import { ErrorMessage } from './States'
 
@@ -33,5 +33,12 @@ describe('ErrorMessage', () => {
   it('handles plain errors', () => {
     render(<ErrorMessage error={new Error('plain')} />)
     expect(screen.getByText('plain')).toBeInTheDocument()
+  })
+
+  it('drops the illustration rather than show a broken image', () => {
+    const { container } = render(<ErrorMessage error={new ApiError('offline', 'off')} />)
+    const art = container.querySelector('img') as HTMLImageElement
+    fireEvent.error(art)
+    expect(art).not.toBeVisible()
   })
 })

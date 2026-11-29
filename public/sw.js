@@ -1,6 +1,6 @@
 /* Moovee service worker: an offline app shell. API calls (other origins) are never touched. */
-const VERSION = 'moovee-v1'
-const SHELL = ['/', '/manifest.webmanifest', '/favicon.png', '/icon-192.png', '/icon-512.png']
+const VERSION = 'moovee-v2'
+const SHELL = ['/', '/manifest.webmanifest', '/favicon.png', '/icon-192.png', '/icon-512.png', '/mooveeCow.webp']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

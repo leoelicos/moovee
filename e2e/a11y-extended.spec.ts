@@ -1,13 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, expectAccessible, expectNoHorizontalScroll, searchBox, test } from './fixtures'
-
-/** WCAG 1.4.12 Text Spacing: the bookmarklet values, applied to everything. */
-const TEXT_SPACING = `* {
-  line-height: 1.5 !important;
-  letter-spacing: 0.12em !important;
-  word-spacing: 0.16em !important;
-}
-p { margin-block-end: 2em !important; }`
+import { expect, expectAccessible, expectNoHorizontalScroll, searchBox, test, TEXT_SPACING } from './fixtures'
 
 /** Controls must not cut their own label off. */
 async function expectNoClippedControls(page: Page, scope = 'body') {

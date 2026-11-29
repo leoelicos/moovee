@@ -51,13 +51,13 @@ async function readBody(response: Response): Promise<unknown> {
  * Network blips and 502/503/504 are retried once; offline fails fast with its own kind.
  */
 export async function getJson<T>(url: string, signal?: AbortSignal, retries = 1): Promise<T> {
-  if (isOffline()) throw new ApiError('offline', 'You’re offline. This will work again when you reconnect.')
+  if (isOffline()) throw new ApiError('offline', 'This will work again when you reconnect.')
   let response: Response
   try {
     response = await fetch(url, { signal, headers: { Accept: 'application/json' } })
   } catch (error) {
     if (isAbortError(error)) throw new ApiError('aborted', 'Request was cancelled')
-    if (isOffline()) throw new ApiError('offline', 'You’re offline. This will work again when you reconnect.')
+    if (isOffline()) throw new ApiError('offline', 'This will work again when you reconnect.')
     if (retries > 0) {
       await wait(RETRY_DELAY_MS, signal)
       return getJson<T>(url, signal, retries - 1)

@@ -2,7 +2,9 @@ import type { ReactNode } from 'react'
 import { useEffect, useRef } from 'react'
 import { ApiError, type ApiErrorKind } from '../api/http'
 import { useOnline } from '../hooks/useOnline'
-import cow from '../assets/mooveeCow.png'
+
+/** Served from public/ and precached by the service worker, so error cards keep their art offline. */
+const COW = '/mooveeCow.webp'
 
 export function SkeletonGrid({ count = 10 }: { count?: number }) {
   return (
@@ -30,7 +32,16 @@ interface MessageProps {
 export function Message({ title, children, action, tone = 'neutral' }: MessageProps) {
   return (
     <div className={`message message--${tone}`} role={tone === 'error' ? 'alert' : undefined}>
-      <img src={cow} alt='' width={120} height={108} className='message__art' />
+      <img
+        src={COW}
+        alt=''
+        onError={(event) => {
+          event.currentTarget.style.display = 'none'
+        }}
+        width={120}
+        height={108}
+        className='message__art'
+      />
       <h2 className='message__title'>{title}</h2>
       {children ? <div className='message__body'>{children}</div> : null}
       {action ? <div className='message__action'>{action}</div> : null}

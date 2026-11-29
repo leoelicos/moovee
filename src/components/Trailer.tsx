@@ -31,9 +31,11 @@ export function Trailer({ title, year, autoStart = false }: { title: string; yea
     } catch (error) {
       const kind = error instanceof ApiError ? error.kind : null
       const message =
-        kind === 'missing-key' || kind === 'quota' || kind === 'offline'
-          ? (error as ApiError).message
-          : 'The trailer could not be loaded.'
+        kind === 'offline'
+          ? 'You’re offline. The trailer will play when you reconnect.'
+          : kind === 'missing-key' || kind === 'quota'
+            ? (error as ApiError).message
+            : 'The trailer could not be loaded.'
       setState({ status: 'none', message })
     }
   }

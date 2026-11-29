@@ -35,3 +35,11 @@ export async function expectNoHorizontalScroll(page: Page) {
   }))
   expect(scroll, `page is ${scroll}px wide in a ${client}px viewport`).toBeLessThanOrEqual(client)
 }
+
+/** WCAG 1.4.12 Text Spacing: the bookmarklet values, applied to everything. */
+export const TEXT_SPACING = `* {
+  line-height: 1.5 !important;
+  letter-spacing: 0.12em !important;
+  word-spacing: 0.16em !important;
+}
+p { margin-block-end: 2em !important; }`

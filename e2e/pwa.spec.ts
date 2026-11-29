@@ -23,5 +23,15 @@ test('installable manifest, and the app shell loads offline', async ({ page, con
   await page.reload()
   await expect(page.getByRole('link', { name: 'Moovee home' })).toBeVisible()
   await expect(page.getByRole('status').filter({ hasText: 'You’re offline' })).toBeVisible()
+
+  // An offline search explains itself once (no "You’re offline. You’re offline.") with its illustration intact,
+  // even though no page had shown the illustration before going offline.
+  await page.getByRole('searchbox', { name: 'Search movies and series' }).fill('star')
+  const card = page.locator('.message').filter({ has: page.getByRole('heading', { name: 'You’re offline' }) })
+  await expect(card).toBeVisible()
+  await expect(card).not.toContainText('You’re offline. ')
+  await expect
+    .poll(() => card.locator('img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+    .toBe(true)
   await context.setOffline(false)
 })
