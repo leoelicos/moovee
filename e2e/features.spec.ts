@@ -88,3 +88,20 @@ test.describe('share meta', () => {
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image')
   })
 })
+
+test.describe('hero trailer', () => {
+  test('Play trailer on the home hero opens the player straight away and returns focus', async ({ page, api }) => {
+    await page.goto('/')
+    const play = page.getByRole('region', { name: 'Dune: Part Two' }).getByRole('button', { name: 'Play trailer' })
+    await play.click()
+    const dialog = page.getByRole('dialog', { name: /Dune: Part Two/ })
+    await expect(dialog.locator('iframe')).toHaveAttribute('src', /youtube-nocookie\.com\/embed\//)
+    await expect(dialog.getByRole('region', { name: /trailer player/ })).toBeFocused()
+    expect(api.youtube).toHaveLength(1)
+    await expectAccessible(page, 'dialog')
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(play).toBeFocused()
+    await expect(page.getByRole('link', { name: 'Details' })).toHaveAttribute('href', /q=Dune/)
+  })
+})

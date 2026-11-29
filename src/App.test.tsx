@@ -31,6 +31,21 @@ describe('home (discover)', () => {
     expect(location().search).toBe('')
   })
 
+  it('plays the hero trailer straight from the home page', async () => {
+    mockAppApis()
+    const { user } = renderApp('/')
+    await user.click(await screen.findByRole('button', { name: 'Play trailer' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Dune: Part Two 2024' })
+    expect(await within(dialog).findByTitle('Dune: Part Two trailer')).toHaveAttribute(
+      'src',
+      expect.stringContaining('/embed/vid123')
+    )
+    await expectNoAxeViolations(dialog)
+    await user.click(within(dialog).getByRole('button', { name: 'Close trailer' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Details/ })).toHaveAttribute('href', '/search?q=Dune%3A+Part+Two')
+  })
+
   it('falls back to quick picks when TMDB fails', async () => {
     mockAppApis({ tmdbFail: true })
     renderApp('/')

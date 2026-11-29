@@ -22,7 +22,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.goto('/search?q=star&m=tt9000001')
       await expect(page.getByRole('dialog', { name: /A New Hope/ })).toBeVisible()
       await expectAccessible(page, 'dialog')
-      await page.getByRole('button', { name: 'Play trailer' }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Play trailer' }).click()
       await expect(page.locator('iframe')).toBeVisible()
       await expectAccessible(page, 'dialog')
     })

@@ -96,7 +96,7 @@ test.describe('YouTube', () => {
     test.use({ mocks: { youtube: 'none' } })
     test('offers a YouTube search link', async ({ page }) => {
       await page.goto('/?m=tt9000001')
-      await page.getByRole('button', { name: 'Play trailer' }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Play trailer' }).click()
       await expect(page.getByText('No trailer found on YouTube.')).toBeVisible()
       await expect(page.getByRole('link', { name: /Search YouTube/ })).toHaveAttribute('href', /youtube\.com\/results/)
     })
@@ -106,7 +106,7 @@ test.describe('YouTube', () => {
     test.use({ mocks: { youtube: 'error' } })
     test('explains and still links out', async ({ page }) => {
       await page.goto('/?m=tt9000001')
-      await page.getByRole('button', { name: 'Play trailer' }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Play trailer' }).click()
       await expect(page.getByText('The trailer could not be loaded.')).toBeVisible()
     })
   })

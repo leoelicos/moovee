@@ -27,7 +27,7 @@ for (const width of WIDTHS) {
       await page.locator('[data-card]').first().click()
       await expect(page.getByRole('dialog').getByRole('heading', { level: 2 })).toBeVisible()
       await shot('detail', false)
-      await page.getByRole('button', { name: 'Play trailer' }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Play trailer' }).click()
       await expect(page.locator('iframe')).toBeVisible()
       await shot('trailer', false)
 

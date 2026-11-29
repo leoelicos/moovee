@@ -1367,3 +1367,39 @@ kbd {
   text-align: center;
   font-size: 0.9rem;
 }
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.dialog--trailer {
+  inline-size: min(100% - 1rem, 1040px);
+  background: #0b0d12;
+  color: #eef1f6;
+}
+
+.dialog__bar--titled {
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-inline-start: var(--space-4);
+}
+
+.dialog__title {
+  font-size: 1.05rem;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dialog__year {
+  color: #a8b1c2;
+  font-weight: 500;
+}
+
+.dialog--trailer .icon-button:hover {
+  background: rgb(255 255 255 / 10%);
+}

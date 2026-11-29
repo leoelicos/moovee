@@ -11,7 +11,7 @@ type TrailerState =
   | { status: 'none'; message: string }
 
 /** Looks up the trailer only when asked, because each YouTube search spends API quota. */
-export function Trailer({ title, year }: { title: string; year: string }) {
+export function Trailer({ title, year, autoStart = false }: { title: string; year: string; autoStart?: boolean }) {
   const [state, setState] = useState<TrailerState>({ status: 'idle' })
   const playerRef = useRef<HTMLDivElement>(null)
   const loading = state.status === 'loading'
@@ -34,6 +34,16 @@ export function Trailer({ title, year }: { title: string; year: string }) {
       setState({ status: 'none', message })
     }
   }
+
+  // Started from an explicit "Play trailer" click elsewhere (the home hero): look it up straight away.
+  const started = useRef(false)
+  useEffect(() => {
+    if (autoStart && !started.current) {
+      started.current = true
+      void play()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoStart])
 
   if (state.status === 'ready') {
     return (

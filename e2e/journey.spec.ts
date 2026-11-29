@@ -28,7 +28,7 @@ test.describe('search to trailer', () => {
     await expect(dialog).toBeHidden()
     await expect(page).toHaveURL(/\/search\?q=star$/)
     await page.getByRole('button', { name: /^Star Wars: Episode IV/ }).click()
-    await page.getByRole('button', { name: 'Play trailer' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Play trailer' }).click()
     await expect(page.locator('iframe.trailer__frame')).toBeVisible()
     expect(api.youtube).toHaveLength(1)
   })

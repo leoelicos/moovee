@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { getTrending, type TrendingKind } from '../api/tmdb'
 import type { TrendingMovie } from '../api/types'
 import { Icon } from '../components/Icon'
 import { RecentSearches } from '../components/RecentSearches'
 import { RailSkeleton, TitleRail } from '../components/TitleRail'
+import { TrailerDialog } from '../components/TrailerDialog'
 import { useAsync } from '../hooks/useAsync'
 import { keys } from '../lib/env'
 import { QUICK_PICKS, searchHref } from '../lib/query'
@@ -95,6 +97,7 @@ export function DiscoverPage() {
 }
 
 function Hero({ movie }: { movie: TrendingMovie }) {
+  const [playing, setPlaying] = useState(false)
   return (
     <section className='hero' aria-labelledby='hero-title'>
       {movie.backdrop ? (
@@ -115,10 +118,16 @@ function Hero({ movie }: { movie: TrendingMovie }) {
           ) : null}
         </p>
         {movie.overview ? <p className='hero__text'>{movie.overview}</p> : null}
-        <Link className='button button--primary button--large' to={searchHref({ q: movie.title })} viewTransition>
-          <Icon name='play' /> Find the trailer
-        </Link>
+        <div className='hero__actions'>
+          <button type='button' className='button button--primary button--large' onClick={() => setPlaying(true)}>
+            <Icon name='play' /> Play trailer
+          </button>
+          <Link className='button button--large' to={searchHref({ q: movie.title })} viewTransition>
+            <Icon name='search' /> Details
+          </Link>
+        </div>
       </div>
+      {playing ? <TrailerDialog title={movie.title} year={movie.year} onClose={() => setPlaying(false)} /> : null}
     </section>
   )
 }
