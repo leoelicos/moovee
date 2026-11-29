@@ -80,7 +80,10 @@ function searchBody(url: URL) {
     Year: y,
     imdbID: idOf(i),
     Type: kind,
-    Poster: idOf(i) === NO_POSTER_ID ? 'N/A' : `https://m.media-amazon.com/images/M/${idOf(i)}.svg`
+    Poster:
+      idOf(i) === NO_POSTER_ID
+        ? 'N/A'
+        : `https://m.media-amazon.com/images/M/${idOf(i)}@._V1_QL75_UX380_CR0,0,380,562_.jpg`
   }))
     .filter((m) => (query.includes('star') ? true : m.Title.toLowerCase().includes(query)))
     .filter((m) => (type ? m.Type === type : true))
@@ -109,7 +112,8 @@ function detailBody(id: string) {
     Language: 'English',
     Country: 'United States',
     Awards: 'Won 6 Oscars. 66 wins & 31 nominations total',
-    Poster: id === NO_POSTER_ID ? 'N/A' : `https://m.media-amazon.com/images/M/${id}.svg`,
+    Poster:
+      id === NO_POSTER_ID ? 'N/A' : `https://m.media-amazon.com/images/M/${id}@._V1_QL75_UX380_CR0,0,380,562_.jpg`,
     Ratings: [
       { Source: 'Internet Movie Database', Value: '8.6/10' },
       { Source: 'Rotten Tomatoes', Value: '93%' },

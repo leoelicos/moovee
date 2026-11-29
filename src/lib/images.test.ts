@@ -13,6 +13,12 @@ describe('responsive image candidates', () => {
     )
   })
 
+  it('normalises cropped Amazon variants (what OMDb returns today) to plain widths', () => {
+    expect(
+      posterSrcSet('https://m.media-amazon.com/images/M/MV5Babc@._V1_QL75_UX380_CR0,0,380,562_.jpg')?.split(', ')[0]
+    ).toBe('https://m.media-amazon.com/images/M/MV5Babc@._V1_SX200.jpg 200w')
+  })
+
   it('leaves unknown hosts alone', () => {
     expect(posterSrcSet('https://x.test/p.jpg')).toBeUndefined()
     expect(backdropSrcSet('https://x.test/b.jpg')).toBeUndefined()

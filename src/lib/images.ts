@@ -1,7 +1,7 @@
 /** Build `srcset` candidates so phones download small posters and big screens get sharp ones. */
 
 const TMDB = /^(https:\/\/image\.tmdb\.org\/t\/p\/)w\d+(\/.+)$/
-const AMAZON = /^(https:\/\/m\.media-amazon\.com\/images\/.+\._V1_)SX\d+(\.jpg)$/
+const AMAZON = /^(https:\/\/m\.media-amazon\.com\/images\/M\/[^/]+?\._V1_)[^/]*?(\.jpg)$/
 
 const tmdb = (url: string, widths: number[]): string | undefined => {
   const match = TMDB.exec(url)

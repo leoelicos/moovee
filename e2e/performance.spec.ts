@@ -65,6 +65,15 @@ test.describe('responsive images', () => {
     expect(new Set(loading)).toEqual(new Set(['lazy']))
     const sizes = await page.locator('.card img').first().getAttribute('sizes')
     expect(sizes).toBeTruthy()
+    // OMDb's cropped Amazon URLs become plain-width candidates; a 375px phone at 1x needs the 200px one.
+    await expect
+      .poll(() =>
+        page
+          .locator('.card img')
+          .first()
+          .evaluate((img: HTMLImageElement) => img.currentSrc)
+      )
+      .toMatch(/_V1_SX200\.jpg$/)
   })
 
   test('every image reserves its space (width and height set)', async ({ page }) => {

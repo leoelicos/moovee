@@ -56,7 +56,6 @@ export function Trailer({ title, year, autoStart = false }: { title: string; yea
           src={embedUrl(state.videoId)}
           title={`${title} trailer`}
           allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen'
-          allowFullScreen
           referrerPolicy='strict-origin-when-cross-origin'
         />
       </div>

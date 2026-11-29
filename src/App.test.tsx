@@ -477,4 +477,13 @@ describe('announcements', () => {
     await user.click(screen.getByRole('button', { name: 'Load more' }))
     await waitFor(() => expect(region).toHaveTextContent('Showing 20 of 25 results for alien'))
   })
+
+  it('clears the stale "Searching…" when the search fails, leaving the alert to speak', async () => {
+    mockAppApis({ omdbFail: true })
+    renderApp('/search?q=alien')
+    const region = screen.getByTestId('announcer')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Try again')
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    expect(region.textContent).toBe('')
+  })
 })

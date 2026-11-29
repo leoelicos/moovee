@@ -40,6 +40,8 @@ function Results({ state }: { state: SearchState }) {
     if (results.status === 'loading') announce(`Searching for ${state.q}…`)
     else if (results.status === 'success')
       announce(results.loadingMore ? 'Loading more results…' : `${countText} for ${state.q}`)
+    // The error card is role="alert" and speaks for itself; don't leave "Searching…" behind.
+    else if (results.status === 'error') announce('')
   }, [results.status, results.loadingMore, countText, state.q])
 
   const update = (patch: Partial<SearchState>) =>
