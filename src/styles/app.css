@@ -1232,10 +1232,62 @@ kbd {
   }
 }
 
+/* Windows High Contrast and other forced palettes: keep state, focus and shapes visible. */
 @media (forced-colors: active) {
-  .button--primary,
-  .segmented__option input:checked + span {
+  .button,
+  .icon-button,
+  .chip,
+  .segmented,
+  .input,
+  .search__input {
+    border: 1px solid ButtonText;
+  }
+
+  .button {
+    forced-color-adjust: none;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+
+  .button--primary {
+    background: Highlight;
+    color: HighlightText;
     border: 2px solid ButtonText;
+  }
+
+  .segmented__option input:checked + span {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border: 2px solid Highlight;
+  }
+
+  :focus-visible,
+  .segmented__option input:focus-visible + span {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .skeleton,
+  .poster,
+  .rating__bar {
+    border: 1px solid CanvasText;
+  }
+
+  .rating__bar span {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .brand__mark,
+  .trailer__play-icon {
+    forced-color-adjust: none;
+    background: ButtonText;
+    color: ButtonFace;
+  }
+
+  .dialog::backdrop {
+    background: rgb(0 0 0 / 70%);
   }
 }
 
