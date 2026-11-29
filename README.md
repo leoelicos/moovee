@@ -23,11 +23,20 @@ Search any movie or series and watch its trailer, fast.
 - **Keyboard first.** `/` focus search · `Ctrl/⌘ K` command palette · `↓` into results · arrows move through the grid row by row · `Home`/`End` ·
   `Enter` open · `Esc` clear or close · `?` shortcut list.
 - **Accessible.** WCAG 2.2 AA checked with axe in unit and browser tests, a skip link, native modal dialogs with
-  focus kept inside and returned afterwards, visible focus everywhere, 24px+ targets, live status for result counts.
+  focus kept inside and returned afterwards, visible focus everywhere, 24px+ targets, one polite live region that
+  announces searching, result counts and loading more. Tested in Windows High Contrast (forced colours), at 200% zoom,
+  with WCAG text-spacing overrides, and for a logical focus order.
 - **Light and dark**, following the system with a manual override, and **reduced motion** respected everywhere.
 - **View Transitions** between pages where the browser supports them.
 - **Works from 320px up** with no sideways scrolling (tested at 320, 375, 390, 768, 1024 and 1280px).
 - **Posters that never break.** Missing or failing images fall back to a titled placeholder.
+- **Play the #1 trailer from the home page.** The hero has its own Play trailer button and Details link.
+- **Graceful when things go wrong.** Offline searches say so and retry by themselves on reconnect; the OMDb daily limit
+  and YouTube quota get their own messages (YouTube lookups pause for an hour instead of burning more quota);
+  network blips and 502/503/504 are retried once.
+- **Fast on phones.** Posters and the hero backdrop ship `srcset`/`sizes`, so a 320px phone downloads 185px posters
+  instead of 500px ones; below-the-fold posters lazy-load; every image reserves its space (no layout shift).
+  Lighthouse budgets (performance ≥ 0.9, accessibility 1.0, CLS ≤ 0.1, LCP ≤ 2.5s, TBT ≤ 200ms) run on mobile and desktop.
 
 ## Getting started
 
@@ -55,15 +64,16 @@ working unchanged. Keys are never committed: `.env*` files are git-ignored apart
 
 ## Scripts
 
-| Command               | What it does                                                                   |
-| --------------------- | ------------------------------------------------------------------------------ |
-| `npm run dev`         | Vite dev server                                                                |
-| `npm run build`       | Type-check and build to `build/`                                               |
-| `npm test`            | **Everything**: typecheck, lint, Prettier check, unit tests with coverage, e2e |
-| `npm run test:unit`   | Vitest + Testing Library + axe, with coverage thresholds                       |
-| `npm run test:e2e`    | Playwright against a production build with every API mocked                    |
-| `npm run screenshots` | Capture review screenshots (320/390/768/1280px, light and dark)                |
-| `npm run format`      | Prettier write                                                                 |
+| Command               | What it does                                                                      |
+| --------------------- | --------------------------------------------------------------------------------- |
+| `npm run dev`         | Vite dev server                                                                   |
+| `npm run build`       | Type-check and build to `build/`                                                  |
+| `npm test`            | **Everything**: typecheck, lint, Prettier, unit + coverage, e2e, size, Lighthouse |
+| `npm run test:unit`   | Vitest + Testing Library + axe, with coverage thresholds                          |
+| `npm run test:e2e`    | Playwright against a production build with every API mocked                       |
+| `npm run lighthouse`  | Build, then Lighthouse CI budgets on mobile and desktop (Playwright's Chromium)   |
+| `npm run screenshots` | Capture review screenshots (320/390/768/1280px, light and dark)                   |
+| `npm run format`      | Prettier write                                                                    |
 
 No manual testing: if it matters, there is a test for it. See [docs/TESTING.md](docs/TESTING.md).
 
@@ -85,6 +95,10 @@ No UI framework, no runtime dependencies beyond React and React Router.
 | Home (390px, light)                                     | Detail with trailer (390px, dark)                           |
 | ------------------------------------------------------- | ----------------------------------------------------------- |
 | ![Home on a phone](docs/screenshots/home-390-light.png) | ![Detail on a phone](docs/screenshots/trailer-390-dark.png) |
+
+| Forced colours (320px)                                                      | Offline (320px)                                             |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| ![Results in Windows High Contrast](docs/screenshots/forced-colors-320.png) | ![Offline search message](docs/screenshots/offline-320.png) |
 
 ## Credits
 
